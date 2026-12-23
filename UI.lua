@@ -191,8 +191,28 @@ function ns.SetMapPin(id)
     end
 end
 
+-- Clic droit : ouvre la carte du monde sur la zone de départ, épingle posée (façon Dungeon Journal).
+function ns.ShowOnMap(id)
+    local q = ns.GetQuests()[id]
+    local mapId = q and q.x and q.y and ns.ResolveMapId(q)
+    if not mapId then
+        ns.Print(L.NO_COORDS:format(ns.QuestName(id)))
+        return
+    end
+    ns.SetMapPin(id)
+    if OpenWorldMap then
+        OpenWorldMap(mapId)
+    elseif WorldMapFrame then
+        if not WorldMapFrame:IsShown() then ShowUIPanel(WorldMapFrame) end
+        WorldMapFrame:SetMapID(mapId)
+    end
+end
+
 local function QuestClick(id, mouse)
-    if IsShiftKeyDown() then
+    if mouse == "RightButton" then
+        ns.ShowOnMap(id)
+        return true
+    elseif IsShiftKeyDown() then
         if id > 0 and ChatEdit_InsertLink then ChatEdit_InsertLink(QuestLink(id)) end
         return true
     elseif IsControlKeyDown() then
@@ -215,7 +235,7 @@ local function GetListRow(i)
     local row = listRows[i]
     if row then return row end
     row = CreateFrame("Button", nil, listContent)
-    row:RegisterForClicks("LeftButtonUp")
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     row.hl = row:CreateTexture(nil, "HIGHLIGHT")
     row.hl:SetAllPoints()
@@ -245,6 +265,7 @@ local function GetListRow(i)
     row.bar = CreateBar(row, 10)
 
     row:SetScript("OnClick", function(self, mouse)
+        if mouse == "RightButton" and self.kind ~= "elite" then return end
         if self.kind == "home" then
             ns.selected = HOME
             ns.Refresh()
@@ -422,7 +443,7 @@ local function GetTreeRow(i)
     if row then return row end
     row = CreateFrame("Button", nil, treeContent)
     row:SetHeight(TREE_ROW_H)
-    row:RegisterForClicks("LeftButtonUp")
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     row.hl = row:CreateTexture(nil, "HIGHLIGHT")
     row.hl:SetAllPoints()

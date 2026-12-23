@@ -177,7 +177,7 @@ local function GetNode(i)
     n:SetSize(NODE_W, NODE_H)
     n:SetFrameLevel(root:GetFrameLevel() + 5)
     if n.SetBackdrop then n:SetBackdrop(NODE_BACKDROP) end
-    n:RegisterForClicks("LeftButtonUp")
+    n:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     n.icon = n:CreateTexture(nil, "ARTWORK")
     n.icon:SetSize(30, 30)
